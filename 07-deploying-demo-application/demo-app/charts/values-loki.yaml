@@ -1,0 +1,8 @@
+loki:
+  podSecurityPolicy:
+    enabled: false
+
+global:
+  podSecurityPolicy:
+    enabled: false
+

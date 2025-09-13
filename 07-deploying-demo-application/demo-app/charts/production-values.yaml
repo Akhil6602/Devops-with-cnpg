@@ -1,0 +1,60 @@
+namespace: demo-production
+
+apiGolang:
+  replicas: 3
+  image: akhil575/devops-directive-docker-course-api-golang:latest
+  port: 8000
+  metricsPort: 8000
+  secret: api-golang-database-url
+  resources:
+    limits:
+      memory: "200Mi"
+    requests:
+      memory: "200Mi"
+      cpu: "100m"
+
+apiNode:
+  replicas: 3
+  image: akhil575/devops-directive-docker-course-api-node:latest
+  port: 3000
+  metricsPort: 3000
+  secret: api-node-database-url
+  resources:
+    limits:
+      memory: "200Mi"
+    requests:
+      memory: "200Mi"
+      cpu: "100m"
+
+clientReact:
+  replicas: 3
+  image: akhil575/devops-directive-docker-course-client-react:latest
+  port: 80
+  metricsPort: 80
+
+loadGenerator:
+  replicas: 3
+  image: akhil575/devops-directive-docker-course-load-generator:latest
+  port: 8080
+  metricsPort: 8080
+
+postgresql:
+  replicas: 3
+  storage: 5Gi
+  version: "16"
+  database: demo
+  user: demo_user
+  passwordSecret: demo-db-password
+  backup:
+    destinationPath: s3://s3-bucket/backups/
+    secretName: minio-creds
+    accessKeyKey: accesskey
+    secretKeyKey: secretkey
+    endpointURL: http://minio.demo-app.svc.cluster.local:9000
+    walCompression: gzip
+
+ingress:
+  class: traefik
+  host: demo.example.com
+  tlsIssuer: letsencrypt
+  tlsSecret: demo-prod-tls

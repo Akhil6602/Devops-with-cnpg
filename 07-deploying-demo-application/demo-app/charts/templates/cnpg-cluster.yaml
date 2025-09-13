@@ -1,0 +1,28 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Release.Name }}-cnpg
+  namespace: {{ .Values.namespace }}
+spec:
+  instances: {{ .Values.postgresql.replicas }}
+  storage:
+    size: {{ .Values.postgresql.storage }}
+  postgresql:
+    version: {{ .Values.postgresql.version }}
+    database: {{ .Values.postgresql.database }}
+    users:
+      - name: {{ .Values.postgresql.user }}
+        passwordSecret: {{ .Values.postgresql.passwordSecret }}
+  backup:
+    barmanObjectStore:
+      destinationPath: {{ .Values.postgresql.backup.destinationPath }}
+      s3Credentials:
+        accessKeyId:
+          name: {{ .Values.postgresql.backup.secretName }}
+          key: {{ .Values.postgresql.backup.accessKeyKey }}
+        secretAccessKey:
+          name: {{ .Values.postgresql.backup.secretName }}
+          key: {{ .Values.postgresql.backup.secretKeyKey }}
+      endpointURL: {{ .Values.postgresql.backup.endpointURL }}
+      wal:
+        compression: {{ .Values.postgresql.backup.walCompression }}

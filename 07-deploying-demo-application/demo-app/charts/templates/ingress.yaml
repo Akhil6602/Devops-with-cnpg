@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-ingress
+  namespace: {{ .Values.namespace }}
+  annotations:
+    kubernetes.io/ingress.class: {{ .Values.ingress.class | default "traefik" }}
+    cert-manager.io/cluster-issuer: {{ .Values.ingress.tlsIssuer | default "letsencrypt" }}
+spec:
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /api-golang
+            pathType: Prefix
+            backend:
+              service:
+                name: api-golang
+                port:
+                  number: {{ .Values.apiGolang.port }}
+          - path: /api-node
+            pathType: Prefix
+            backend:
+              service:
+                name: api-node
+                port:
+                  number: {{ .Values.apiNode.port }}
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: client-react
+                port:
+                  number: {{ .Values.clientReact.port }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host }}
+      secretName: {{ .Values.ingress.tlsSecret | default (printf "%s-tls" .Values.ingress.host) }}

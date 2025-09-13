@@ -1,0 +1,26 @@
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: Deployment
+      name: api-golang
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: api-golang
+      spec:
+        replicas: 3
+
+  - target:
+      kind: Deployment
+      name: api-node
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: api-node
+      spec:
+        replicas: 3
+

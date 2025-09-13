@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-golang
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: api-golang
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "{{ .Values.apiGolang.metricsPort | default .Values.apiGolang.port }}"
+    prometheus.io/path: /metrics
+    loki.grafana.com/labels: "app={{ .Release.Name }}-api-golang"
+spec:
+  replicas: {{ .Values.apiGolang.replicas }}
+  selector:
+    matchLabels:
+      app: api-golang
+  template:
+    metadata:
+      labels:
+        app: api-golang
+    spec:
+      containers:
+        - name: api-golang
+          image: {{ .Values.apiGolang.image }}
+          env:
+            - name: PORT
+              value: "{{ .Values.apiGolang.port }}"
+          envFrom:
+            - secretRef:
+                name: {{ .Values.apiGolang.secret }}
+          ports:
+            - containerPort: {{ .Values.apiGolang.port }}
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: {{ .Values.apiGolang.port }}
+          resources:
+            limits:
+              memory: {{ .Values.apiGolang.resources.limits.memory }}
+            requests:
+              memory: {{ .Values.apiGolang.resources.requests.memory }}
+              cpu: {{ .Values.apiGolang.resources.requests.cpu }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault

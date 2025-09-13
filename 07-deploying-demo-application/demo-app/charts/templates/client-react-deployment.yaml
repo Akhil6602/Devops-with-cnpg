@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client-react
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: client-react
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "{{ .Values.clientReact.metricsPort | default .Values.clientReact.port }}"
+    prometheus.io/path: /metrics
+    loki.grafana.com/labels: "app={{ .Release.Name }}-client-react"
+spec:
+  replicas: {{ .Values.clientReact.replicas }}
+  selector:
+    matchLabels:
+      app: client-react
+  template:
+    metadata:
+      labels:
+        app: client-react
+    spec:
+      containers:
+        - name: client-react
+          image: {{ .Values.clientReact.image }}
+          ports:
+            - containerPort: {{ .Values.clientReact.port }}
+          resources:
+            limits:
+              memory: {{ .Values.clientReact.resources.limits.memory | default "100Mi" }}
+            requests:
+              memory: {{ .Values.clientReact.resources.requests.memory | default "100Mi" }}
+              cpu: {{ .Values.clientReact.resources.requests.cpu | default "50m" }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault

@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-generator
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: load-generator
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "{{ .Values.loadGenerator.metricsPort | default .Values.loadGenerator.port }}"
+    prometheus.io/path: /metrics
+    loki.grafana.com/labels: "app={{ .Release.Name }}-load-generator"
+spec:
+  replicas: {{ .Values.loadGenerator.replicas }}
+  selector:
+    matchLabels:
+      app: load-generator
+  template:
+    metadata:
+      labels:
+        app: load-generator
+    spec:
+      containers:
+        - name: load-generator
+          image: {{ .Values.loadGenerator.image }}
+          ports:
+            - containerPort: {{ .Values.loadGenerator.port }}
+          resources:
+            limits:
+              memory: {{ .Values.loadGenerator.resources.limits.memory | default "100Mi" }}
+            requests:
+              memory: {{ .Values.loadGenerator.resources.requests.memory | default "100Mi" }}
+              cpu: {{ .Values.loadGenerator.resources.requests.cpu | default "50m" }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
